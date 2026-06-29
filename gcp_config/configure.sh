@@ -31,10 +31,9 @@ GCP_REGION="us-central1"
 REPO_NAME="repo"
 REPO_FORMAT="docker"
 
-# GCS Buckets (deben coincidir con GCS_AUDIO_BUCKET_NAME y JSONL_BUCKET_NAME en .env)
+# GCS Buckets (deben coincidir con GCS_AUDIO_BUCKET_NAME en .env)
 # Los nombres de bucket son globalmente únicos en GCS — se usa el project ID como sufijo
 GCS_AUDIO_BUCKET_NAME="audio-files-${GCP_PROJECT}"
-JSONL_BUCKET_NAME="audio-jsonl-${GCP_PROJECT}"
 
 # =============================================================================
 
@@ -47,12 +46,12 @@ echo "============================================="
 echo ""
 
 # --- Fijar proyecto activo ---
-echo "[1/6] Configurando proyecto GCP activo..."
+echo "[1/5] Configurando proyecto GCP activo..."
 gcloud config set project "${GCP_PROJECT}"
 
 # --- Habilitar APIs ---
 echo ""
-echo "[2/6] Habilitando APIs necesarias..."
+echo "[2/5] Habilitando APIs necesarias..."
 APIS=(
   "run.googleapis.com"
   "artifactregistry.googleapis.com"
@@ -70,7 +69,7 @@ done
 
 # --- Crear repositorio Artifact Registry ---
 echo ""
-echo "[3/6] Creando repositorio Artifact Registry..."
+echo "[3/5] Creando repositorio Artifact Registry..."
 if gcloud artifacts repositories describe "${REPO_NAME}" \
     --location="${GCP_REGION}" \
     --project="${GCP_PROJECT}" &>/dev/null; then
@@ -129,10 +128,6 @@ create_placeholder_if_not_exists "${GCS_AUDIO_BUCKET_NAME}" "files"
 create_placeholder_if_not_exists "${GCS_AUDIO_BUCKET_NAME}" "processing"
 create_placeholder_if_not_exists "${GCS_AUDIO_BUCKET_NAME}" "gemini_summaries"
 
-# Bucket de JSONL: gemini_jsonl/
-create_bucket_if_not_exists "${JSONL_BUCKET_NAME}"
-create_placeholder_if_not_exists "${JSONL_BUCKET_NAME}" "gemini_jsonl"
-
 # =============================================================================
 echo ""
 echo "============================================="
@@ -142,7 +137,6 @@ echo ""
 echo " Próximos pasos:"
 echo "   1. Editar process_audio_batch/.env con los valores reales:"
 echo "        GCS_AUDIO_BUCKET_NAME=${GCS_AUDIO_BUCKET_NAME}"
-echo "        JSONL_BUCKET_NAME=${JSONL_BUCKET_NAME}"
 echo "        GEMINI_API_KEY=<tu-api-key>"
 echo "        WEBHOOK_URL=<url-de-process-audio-results-api>/webhook/gemini-batch"
 echo ""
@@ -154,5 +148,4 @@ echo "        bash process_audio_batch/deploy/deploy.sh"
 echo ""
 echo "   Artifact Registry: ${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT}/${REPO_NAME}"
 echo "   Bucket audios    : gs://${GCS_AUDIO_BUCKET_NAME}"
-echo "   Bucket JSONL     : gs://${JSONL_BUCKET_NAME}"
 echo "============================================="

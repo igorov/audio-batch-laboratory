@@ -6,6 +6,8 @@ El laboratorio está compuesto por **dos servicios independientes** desplegados 
 
 ---
 
+![Arquitectura](./audio_batch_laboratory.drawio.png)
+
 ## Componentes
 
 ### 1. `process_audio_batch` — Cloud Run **Job**
